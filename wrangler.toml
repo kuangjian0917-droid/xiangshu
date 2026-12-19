@@ -1,0 +1,9 @@
+name = "haitang-xiangshu"
+main = "worker.js"
+compatibility_date = "2026-12-19"
+[[d1_databases]]
+binding = "DB"
+database_name = "haitang-xiangshu"
+database_id = "9a3a0f85-4736-43df-b8f6-c1e667ecc6bf"
+[triggers]
+crons = ["17 3 * * *"]
