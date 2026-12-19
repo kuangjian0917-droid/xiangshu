@@ -380,7 +380,7 @@ async function digest(x){return Array.from(new Uint8Array(await crypto.subtle.di
 async function verifyReport({id,code,payload},env,issued){
  const funcs={ziwei,bazi,palm};if(typeof id!=='string'||!Object.hasOwn(funcs,id)||typeof code!=='string'||code.length>90||!code.trim())return [400,{error:'请核对板块和授权码。'}];
  const list=Object.entries(env).filter(([k,v])=>k.startsWith('HT_'+id.toUpperCase()+'_')&&typeof v==='string').flatMap(([,v])=>v.split(','));
- const sha=await digest(code.trim().toUpperCase());
+ const sha=await digest(code.replace(/\s+/g,'').toUpperCase());
  if(!list.includes(sha)&&!issued?.(id,sha))return [403,{error:'授权码无效或不属于此板块。'}];
  try{return [200,{edition:2,sections:funcs[id](payload)}]}catch{return [400,{error:'盘面信息不完整，请重新排盘。'}]}
 }
@@ -452,7 +452,7 @@ export default {
         // verifyReport 的 issued 是同步回调，先查 D1 再传结果
         let issuedHit = false;
         if (typeof b.code === 'string' && b.code.trim() && Object.hasOwn(TOOLS, b.id)) {
-          issuedHit = await issued(b.id, await digest(b.code.trim().toUpperCase()));
+          issuedHit = await issued(b.id, await digest(b.code.replace(/\s+/g,'').toUpperCase()));
         }
         const [status, body] = await verifyReport(b, envKeys, () => issuedHit);
         if (status === 403) exceeded(k, 12);
@@ -509,10 +509,11 @@ export default {
       if (r.revoked) throw err('授权已撤销，请联系馆主。', 403);
       if (!r.paid && !r.registered && Date.now() - r.created >= 86400000) throw err('订单已失效，如已付款请联系馆主。', 410);
       if (route === 'register') {
-        const contact = String(b.contact || '').trim();
+        const contact = String(b.contact || '').trim().replace(/\s+/g,'');
         if (contact.length > 160 || !(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i.test(contact) || /^1[3-9]\d{9}$/.test(contact))) throw err('请输入有效邮箱或中国大陆手机号');
-        const receipt = String(b.receipt || '').trim();
-        if (!/^\d{16,40}$/.test(receipt)) throw err('请核对微信支付交易单号');
+        const receipt = String(b.receipt || '').replace(/[\s-]/g,'');
+        if (!/^\d{16,40}$/.test(receipt)) throw err('交易单号格式不对：请填写微信支付账单里16位以上纯数字交易单号，不要填订单号或金额。');
+        if (r.code && r.receipt && r.receipt !== receipt) throw err('本订单已发码，交易单号与首次登记不一致；请用首次交易单号取码，勿重复付款。', 409);
         if (r.registered && r.contact !== contact) throw err('订单已登记，修改请联系馆主。', 409);
         if (!r.code) {
           const dup = await db.prepare('SELECT num FROM orders WHERE receipt=? AND paid=1 AND num<>?').bind(receipt, num).first();
