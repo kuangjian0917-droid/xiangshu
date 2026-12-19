@@ -1,0 +1,65 @@
+/* 海棠研读 · 显示与打印。仅影响解读内页与下载链接。 */
+.go-study,.study-top,.study-bottom,.study-actions,.chapters,.study-src{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.go-study,.study-top,.study-bottom{justify-content:space-between}
+.go-study{padding:12px 16px;width:100%;border-radius:10px;background:linear-gradient(112deg,#253047,#152338);border:1px solid #b6965b66;margin:12px 0 18px;cursor:pointer;color:#f5d69e;font-size:1rem;text-align:left}
+.go-study span:first-child{font-family:var(--song);font-weight:bold;letter-spacing:.04em}
+.go-study span+span,.study-top span+span{color:#c7d4df;font:400 .86rem/1.4 system-ui}
+.go-study:hover,.go-study:focus-visible{border-color:#ceaf79}
+#study,#paid,.study,.study-head{scroll-margin-top:18px}
+#study,#paid.complete{border-color:#b799606b;background:linear-gradient(147deg,#142841,#0c192c 340px)}
+#paid.complete{background:linear-gradient(150deg,#2a2730,#0c192c 440px)}
+#paid .study-fine,.subhint{font-size:.86rem;color:#bccada}
+.chapters{gap:6px}.chapters span{color:#ecd8af;border:1px solid #a886544a;border-radius:5px;padding:4px 9px;font-size:.85rem}
+.study-top{color:#f8db9d;font-family:var(--song);font-size:1.36rem;letter-spacing:.05em;font-weight:700}
+.unlocked .study-top{font-size:.96rem;color:#9edbc6}
+.study-actions{margin:16px 0 10px;gap:7px}
+.study-actions button,.study-bottom button{border:1px solid #42556e;border-radius:6px;background:#112139;color:#d1dbe6;padding:6px 12px;min-height:38px;font-size:.89rem;cursor:pointer}
+.study-actions button:last-child,.study-bottom button:last-child{color:var(--gold);border-color:#a280555e}
+.study-actions button:hover,.study-bottom button:hover{border-color:var(--gold)}
+.reading-note{font-size:.83rem;color:#acbcd0;line-height:1.7;padding:4px 0 2px}
+.study-head{display:flex;align-items:center;gap:15px;color:#a5d3cf;margin:24px 0 11px;letter-spacing:.12em;font-weight:600;font-size:.88rem}
+.study-head:after{content:'';height:1px;background:linear-gradient(90deg,#5d97895e,transparent);flex:auto}
+.study details{border:none;margin:0;border-bottom:1px solid #34455c;border-radius:0;background:transparent;padding:0}
+.study details[open]{border-radius:9px;border:1px solid #3c4c64;background:#0b182b;margin:9px 0}
+.study-row summary{cursor:pointer;list-style:none;display:flex;gap:11px;align-items:baseline;padding:15px 11px;line-height:1.6;color:#ece8da}
+.study-row summary::-webkit-details-marker{display:none}
+.study-row summary span{color:#86a4b4;font:500 .8rem/1.7 Georgia,serif;letter-spacing:.07em}
+.study-row summary strong{flex:1;font-size:1.04rem;font-family:var(--song)}
+.study-row summary:after{content:'＋';color:#cda969;font-family:system-ui}
+.study-row[open] summary{color:var(--gold);padding:17px 18px 10px}
+.study-row[open] summary:after{content:'−'}
+.study-row>div{padding:0 18px 17px}
+.study .study-row p{color:#d5dfed;line-height:1.93;margin:0 0 .85em;font-size:1rem;text-wrap:pretty}
+.study-src{gap:6px 15px;padding-top:12px;border-top:1px dashed #58668066;font-size:.81rem;color:#afbfcc}
+.study-src a{color:#d9c097;text-decoration:underline;text-decoration-color:#bf93545c;text-underline-offset:4px;line-height:1.8}
+.study-src a:hover{color:#ffe8b6}
+.study-bottom{padding:20px 0 0}
+.references details .book{border-bottom-color:#313f59}
+body:has(.go-study) #haitang-apk-download{position:static!important;box-shadow:none!important;display:inline-flex;color:var(--gold);border:1px solid #b49563;border-radius:8px;padding:8px 16px;margin:4px 0 15px;font-size:.9rem}
+@media(max-width:580px){
+ .study-actions button,.study-bottom button{font-size:.83rem;padding:6px 10px}
+ .study .study-row p{font-size:.94rem;line-height:1.89}
+ .study-row summary strong{font-size:1rem}
+ .study-row summary{padding:13px 3px;gap:9px}
+ .study-row[open] summary{padding:13px 12px 9px}
+ .study-row>div{padding:1px 12px 12px}
+ .study-top{font-size:1.26rem}
+ .go-study{padding:11px 12px}.go-study span+span{font-size:.77rem}
+ .study-head{margin-top:19px}
+ .study-src{gap:5px 12px}
+ #dataform .field select{max-width:100%}
+}
+@media print{
+ #haitang-apk-download,.study-bottom,.study-actions,.go-study,.reading-note{display:none!important}
+ .study details,.study details[open],.study-row>div,.study-row summary,#study,#paid.complete{padding:0!important;border:0!important;background:white!important}
+ .study-row summary:after{display:none}
+ .study-head,.study-row summary{break-after:avoid}
+ .study-row summary{margin:10pt 0 4pt}
+ .study .study-row p{line-height:1.55;font-size:10.5pt;orphans:2;widows:2;margin:0 0 5pt}
+ .study-src{break-before:avoid;font-size:8pt;padding-top:3pt}
+ .study-head{margin-top:11pt;font-size:11pt}
+ .study *{color:#171717!important}
+}
+
+.study-row summary strong,.study-src a,.study-actions button,.study-row p{min-width:0;overflow-wrap:anywhere;max-width:100%}
+.study-row[open] summary{border-bottom:none}
