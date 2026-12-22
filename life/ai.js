@@ -161,7 +161,7 @@ export function bindAI(root,m,sample,toast){
      message('正在结合命盘与本次问题撰写解读，请稍候。','busy')
      const reply=await request('life-ai',{...data,provider:use.id,adult:use.id==='gemini'&&agreed,consent:true},sig.signal)
      if(!panel.isConnected||sig.signal.aborted)return
-     if(reply.provider!==use.name||reply.model!==use.model||reply.topic!==data.topic||typeof reply.text!=='string'||!reply.text.trim()||typeof reply.model!=='string')throw Error('本次返回不完整，请稍后重试。')
+     if(reply.topic!==data.topic||typeof reply.text!=='string'||!reply.text.trim()||typeof reply.model!=='string'||typeof reply.provider!=='string')throw Error('本次返回不完整，请稍后重试。')
      const e={...reply,question:data.question,time:new Date().toLocaleString('zh-CN',{hour12:false})}
      history.push(e);if(history.length>8)history.shift();position=history.length-1;present(e);historyButtons()
      ask.value='';update();get('.aiDetails').open=false
