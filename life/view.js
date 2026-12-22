@@ -4,11 +4,18 @@ import {settings} from './lens.js'
 import {createModel} from './model.js'
 import {tabs,chapters,planFor} from './chapters.js'
 import {periods,annualBlock,chartWindow,monthBlock,decadeBlock} from './timeline.js'
+import {plateHtml,plateData,initPlate} from './palace.js'
+import {overviewHtml,fortuneHtml,mirror,initAtlas} from './atlas.js'
+import {toolLinks} from './studies.js'
 const num=(i)=>String(i).padStart(2,'0')
 const D=(s)=>document.querySelector(s)
 const pick=(key)=>`<label class="field ${key==='focus'?'full':''}"><span>${settings[key][0]}</span><select name="${key}">${settings[key][1].map((opt,i)=>`<option value="${i}">${opt}</option>`).join('')}</select></label>`
 const segments=(key,title,options)=>`<fieldset class="field choice"><legend>${title}</legend><div class="segments">${options.map(([v,l],i)=>`<label><input type="radio" name="${key}" value="${v}" ${i===0?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>`
 const signs=[...'子丑寅卯辰巳午未申酉戌亥子'].map((s,i)=>[i===12?'23:30':num(2*i)+':00',s+'时'+(i===0?'（早子）':i===12?'（晚子）':'')+' · '+num(Math.max(0,2*i-1))+':00–'+num(Math.min(23,2*i))+':59'])
+export function addExtras(html,id){
+ if(!['ziwei','bazi','mang'].includes(id))return html
+ return html.replace('<div class="full formend">','<details class="full minor"><summary>加入近况 · 选填 <small>让建议更具体</small></summary><div class="pair">'+['focus','job','family','bond','kid','money','energy'].map(pick).join('')+'</div></details><div class="full formend">')
+}
 export function lifeForm(root,t={}){
  const el=document.createElement('div')
  el.innerHTML=sr(Ee('ziwei'))
@@ -95,25 +102,29 @@ function actions(m){
  <section class="readingPiece"><h3>给自己留一个反例</h3><p>回想一次你并没有表现出“${m.career.shadow}”的经历。那次多了什么条件，谁的支持起了作用？这些细节比单一的性格标签更值得保留。</p></section>`
 }
 export function openLife(data,{Ln,toast,save,board,edit}){
- const m=createModel(data),parts=chapters(m),isSample=data.example==='1'
+ const isSample=data.example==='1',m=createModel(data,isSample?'2026-12-22T15:30':undefined),parts=chapters(m)
+ const plate=plateData(m.t,m.zw,m.ageHint)
+ const contents=[tabs[0],['purple','紫微星盘','十二宫详解'],...tabs.slice(1)]
+ parts.overview.splice(2,1)
  const {labels}=m.profile
  // 第一屏先读现实处境，随后可以对照性格与原局。
  if(Object.keys(labels).length)parts.overview.unshift(parts.overview.pop())
  const marker=isSample?'完整样卷 · 虚构案例':'个人研读 · '+m.date
  const age=m.age+' 周岁'
- const groups=tabs.map(([id,title,heading],i)=>{
-  let html=id==='time'?periods(m):id==='plan'?actions(m):id==='chart'?evidence(m):parts[id].map((piece,k)=>`<section class="readingPiece"><h3>${piece.title}</h3>${piece.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}<div class="byline">${w1('star',13)}${esc(piece.proof)}</div></section>`).join('')
+ const groups=contents.map(([id,title,heading],i)=>{
+  let html=id==='purple'?plateHtml(plate):id==='time'?fortuneHtml(m)+periods(m):id==='plan'?actions(m):id==='chart'?evidence(m):parts[id].map((piece,k)=>`<section class="readingPiece"><h3>${piece.title}</h3>${piece.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}<div class="byline">${w1('star',13)}${esc(piece.proof)}</div></section>`).join('')
   if(id==='overview'){
    const nav=[['family','家庭',m.palace[9].quality],['work',m.ageHint?'学业':'事业',m.career.role],['love',m.ageHint?'关系':'感情',m.palace[2].quality],['time','当年',m.year.god.theme]]
-   html=`<div class="quickLook">${nav.map(([k,s,v])=>go(k,'<small>'+s+'</small><b>'+v+'</b>','summaryJump')).join('')}</div>`+html
+   html=overviewHtml(m,plate)+`<div class="quickLook">${nav.map(([k,s,v])=>go(k,'<small>'+s+'</small><b>'+v+'</b>','summaryJump')).join('')}</div>`+html
    if(m.section!=='overview')html+=`<div class="care">你想先了解${labels.focus}${go(m.section,'阅读这一章','btn')}</div>`
   }
   if(['work','family','love','money','social'].includes(id)&&!m.ageHint){
+   html=mirror(m,plate,id)+html
    const y=m.annual(m.fy+1)
    const guide={family:[m.year.god.home,y.god.home],love:[m.year.god.love,y.god.love],money:[m.year.god.wealth,y.god.wealth],work:[m.year.god.job,y.god.job],social:[m.year.god.question+'？',y.god.question+'？']}
    html+=`<section class="yearPair"><h3>从这一年看到下一年</h3>${[m.year,y].map((r,j)=>`<p><b>${r.y} · ${r.gz}　${r.god.name}</b>${guide[id][j]}${id==='social'?'':'。'}</p>`).join('')}${go('time','对照岁运走势')}</section>`
   }
-  return `<article class="leaf" data-content="${id}" ${i?'hidden':''}><h2>${heading}</h2>${html}${!m.ageHint&&id!=='chart'?`<button type="button" class="askChapter" data-ask-about="${id==='overview'?'all':id}">${w1('star',16)}${isSample?'查看本篇合参示例':id==='overview'?'AI 整卷合参':'与 AI 细读本篇'}</button>`:''}<div class="continue">${i?go(tabs[i-1][0],'上篇 · '+tabs[i-1][1]):''}${go(tabs[(i+1)%tabs.length][0],i===tabs.length-1?'返回总评':'下篇 · '+tabs[i+1][1])}</div></article>`
+  return `<article class="leaf" data-content="${id}" ${i?'hidden':''}><h2>${heading}</h2>${html}${!m.ageHint&&!['chart','purple'].includes(id)?`<button type="button" class="askChapter" data-ask-about="${id==='overview'?'all':id}">${w1('star',16)}${isSample?'查看本篇合参示例':id==='overview'?'AI 整卷合参':'与 AI 细读本篇'}</button>`:''}<div class="continue">${i?go(contents[i-1][0],'上篇 · '+contents[i-1][1]):''}${go(contents[(i+1)%contents.length][0],i===contents.length-1?'返回总评':'下篇 · '+contents[i+1][1])}</div></article>`
  }).join('')
  Ln.innerHTML=`<div class="wrap report">
  <div class="reportTools"><div>${isSample?'<a class="btn solid" href="#life">为自己排盘</a>':'<button class="plain" data-l-edit>修改资料</button>'}${isSample?'<button class="plain" data-l-edit>调整样例</button>':'<button class="plain" data-l-save>'+w1('save',17)+'保存记录</button>'}</div><div><button class="plain" data-export>${w1('book',17)}导出全文</button><button class="plain" data-act="print">${w1('print',17)}打印</button></div></div>
@@ -122,18 +133,24 @@ export function openLife(data,{Ln,toast,save,board,edit}){
  <div class="tags"><span>${m.periodLabel}</span><span>${m.year.gz}流年</span><span>身宫 · ${m.body.title}</span></div></div>
  ${pillars(m)}</section>
  <div class="underTitle">${Object.keys(labels).length?'已选近况　'+Object.values(labels).join(' · '):'仅按出生资料解读，可在修改资料中补充近况。'}${data.approx?'　采用时辰代表时刻，临近交节请复核。':''}</div>
+ <div class="az-fast">${go('purple','十二宫星盘','btn')}<button type="button" class="btn" data-radar>六维关注图</button>${go('time','岁运走势图','btn')}</div>
+ ${isSample?toolLinks():''}
  ${m.ageHint?'':aiHeader(isSample,labels)}
- <div class="volume"><aside class="toc"><small>卷内目录</small>${tabs.map(([id,title],i)=>go(id,w1('star',13)+title,'chapterTab')).join('')}</aside>
+ <div class="volume"><aside class="toc"><small>卷内目录</small>${contents.map(([id,title],i)=>go(id,w1('star',13)+title,'chapterTab')).join('')}</aside>
  <div class="leaves">${groups}<p class="fineprint">海棠相术馆 · 传统象意与自我观察。此处的建议供对照生活，不是对人生事实的认定或结果的保证。</p></div></div>
  </div>`
  const root=D('.report')
+ const selectPalace=initPlate(root,plate)
  bindAI(root,m,isSample,toast)
  const flip=(id,move=true)=>{
   for(const el of root.querySelectorAll('[data-content]'))el.hidden=el.dataset.content!==id
   for(const el of root.querySelectorAll('.chapterTab'))el.setAttribute('aria-current',el.dataset.leaf===id?'page':'false')
   if(move)D('.volume').scrollIntoView({block:'start'})
  }
- flip('overview',false)
+ initAtlas(root,m,plate,i=>{selectPalace(i);flip('purple')},toast,y=>update(y))
+ const entry=isSample?location.hash.split('/')[1]:''
+ flip(contents.some(([k])=>k===entry)?entry:'overview',false)
+ if(['purple','time','radar'].includes(entry))requestAnimationFrame(()=>root.querySelector(entry==='radar'?'[data-figure="six"]':'.volume')?.scrollIntoView({block:'start'}))
  let year=m.fy,tm=0
  const update=(y,focus=false)=>{
    year=y
@@ -151,6 +168,7 @@ export function openLife(data,{Ln,toast,save,board,edit}){
    if(!b)return
    const a=b.dataset
    if(a.leaf)flip(a.leaf)
+   if('radar'in a){flip('overview',false);root.querySelector('[data-figure="six"]').scrollIntoView({block:'start'})}
    if('lEdit'in a)edit({...data,example:undefined})
    if('lSave'in a)save()
    if('export'in a)exportText(root,m,toast)
@@ -171,7 +189,9 @@ export function openLife(data,{Ln,toast,save,board,edit}){
 }
 function exportText(root,m,toast){
  const div=root.cloneNode(true)
- div.querySelectorAll('.aiScreen,.aiScroll:not(.aiHasText),button,select,.toc,.reportTools,.quickLook,.tracker,.windowPlot,.care,.chartPlot,.monthReading,.decadeReading,.continue,svg,.controls').forEach(el=>el.remove())
+ div.querySelectorAll('.az-months button').forEach(b=>{const p=document.createElement('p');p.textContent=b.textContent;b.replaceWith(p)})
+ div.querySelectorAll('.az-examples,.az-board,.az-key,.az-fast,.aiScreen,.aiScroll:not(.aiHasText),button,select,.toc,.reportTools,.quickLook,.tracker,.windowPlot,.care,.chartPlot,.monthReading,.decadeReading,.continue,svg,.controls').forEach(el=>el.remove())
+ div.querySelectorAll('.az-heading,.az-seal,.az-quad>div').forEach(el=>el.append('\n'))
  div.querySelectorAll('[hidden]').forEach(el=>el.hidden=false)
  div.querySelectorAll('h1,h2,h3,h4,p,small,.byline,.keyList>div,.four>div,.barSet>div,.tags span,summary,dt,dd,.allPrint div').forEach(el=>{el.prepend('\n');el.append('\n')})
  div.querySelectorAll('b,span').forEach(el=>el.append(' '))

@@ -25,7 +25,7 @@ export function aiHeader(sample,labels){
  <div class="aiLine aiRun"><button type="button" class="btn" data-ai-copy-data>复制本次摘要</button><a class="plain" href="#sample/ai">看合参样卷</a></div>`:
  `<div class="modelRow"><label for="aiVendor">本次使用</label>
  <select id="aiVendor" disabled><option value="">正在查询可用服务…</option></select><button class="plain" type="button" data-refresh-vendor>刷新</button></div>
- <small data-vendor-message>只向你选择的服务发送资料，不会在出错后自动改用其他模型。</small>
+ <small data-vendor-message>只向你选择的服务发送资料，不会自动改用其他服务商。</small>
  <label class="aiCheck"><input type="checkbox" data-ai-consent disabled><span data-ai-agree>我同意将本次资料交给所选服务处理。</span></label>
  <div class="aiLine aiRun"><button type="button" class="btn solid" data-ai-generate disabled>生成 AI 解读</button><button type="button" class="plain" data-ai-stop hidden>停止等待</button><small>每次提交独立解读，不附带历史回答。</small></div>`}
  </div>`}
@@ -87,7 +87,7 @@ export function bindAI(root,m,sample,toast){
    send.disabled=consent.disabled=!item
    const title=item?.name||'所选服务'
    get('[data-ai-agree]').textContent=(item?.id==='gemini'?'我已满 18 岁，':'')+'我同意将本次摘要、选用的近况及问题交给 '+title+' 处理。'
-   get('[data-vendor-message]').textContent=item?'本次由 '+item.name+' 提供，失败后不会自动切换服务。请勿提交个人身份或敏感资料。':'当前暂无可用服务，请稍后刷新。本地报告不受影响。'
+   get('[data-vendor-message]').textContent=item?'本次由 '+item.name+' 提供。'+(item.id==='gemini'?'主模型临时不可用时可在 Google 内重试或改用 Flash-Lite。':'')+'不会自动转交其他服务商。请勿提交身份信息或敏感资料。':'当前暂无可用服务，请稍后刷新。本地报告不受影响。'
    update()
  }
  async function readServices(){
@@ -161,7 +161,7 @@ export function bindAI(root,m,sample,toast){
      message('正在结合命盘与本次问题撰写解读，请稍候。','busy')
      const reply=await request('life-ai',{...data,provider:use.id,adult:use.id==='gemini'&&agreed,consent:true},sig.signal)
      if(!panel.isConnected||sig.signal.aborted)return
-     if(reply.topic!==data.topic||typeof reply.text!=='string'||!reply.text.trim()||typeof reply.model!=='string'||typeof reply.provider!=='string')throw Error('本次返回不完整，请稍后重试。')
+     if(reply.provider!==use.name||reply.model!==use.model||reply.topic!==data.topic||typeof reply.text!=='string'||!reply.text.trim()||typeof reply.model!=='string')throw Error('本次返回不完整，请稍后重试。')
      const e={...reply,question:data.question,time:new Date().toLocaleString('zh-CN',{hour12:false})}
      history.push(e);if(history.length>8)history.shift();position=history.length-1;present(e);historyButtons()
      ask.value='';update();get('.aiDetails').open=false
