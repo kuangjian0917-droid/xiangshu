@@ -82,7 +82,8 @@ export function buildReader(ctx,boards,books){
  return {
    free(t,result){
      let paid=Object.hasOwn(plans,t.id);
-     let report=paid?'':render(choices[t.id](t,result,ctx,aim(t)),books,false);
+     result.studyRows=paid?[]:choices[t.id](t,result,ctx,aim(t));
+     let report=paid?'':render(result.studyRows,books,false);
      const enter='<button type="button" class="go-study" data-arrive="'+(paid?'paid':'study')+'"><span>'+(paid?'查看专业解读':'查看分项解读')+'</span><span>'+(paid?'内容与授权':Object.hasOwn(concerns,t.concern)?aim(t)[0]:'本次结果')+'　↓</span></button>';
      result.html=enter+result.html+(paid?'':'<section id="study" class="panel">'+report+'</section>');
    },
