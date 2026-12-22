@@ -8,7 +8,7 @@ export function hero(){
  <div class="intro"><div class="datecap"><i></i>${l.getYearInGanZhi()}年 · 农历${l.getMonthInChinese()}月${l.getDayInChinese()}<i></i></div>
  <h1>观象知时<span class="seal">海<br>棠</span></h1>
  <p><span>八字紫微合参</span><i>，</i><span>细读家运、事业与流年</span></p>
- <div class="launch"><a class="btn solid" href="#life">${w1('compass',21)}开启人生全解</a><a class="btn glass" href="#sample">${w1('book',19)}阅读样卷</a></div></div>
+ <div class="launch"><a class="btn solid" href="#life">${w1('compass',21)}开启人生全解</a><a class="btn glass" href="#sample">${w1('book',19)}看图解样卷</a></div></div>
  </div></section>
  <div class="wrap almanac"><a href="#zeji" class="todayLine">
  <div class="solarDate"><div class="dayNum">${d.getDay()}</div><div>${d.getYear()} 年 ${d.getMonth()} 月<small>星期${l.getWeekInChinese()}${l.getJieQi()?' · '+b0(l.getJieQi()):''}</small></div></div>
